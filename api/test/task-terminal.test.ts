@@ -51,8 +51,12 @@ describe("(a) a task is done once every slot's pull request is merged", () => {
     await merged(env, 11);
     expect(state(env.ctx, "TASK-000002")).toBe("done");
     // Every reader of the state agrees: the task view, the snapshot the site builds from, the queue, a claim.
-    expect(taskPublic(env.ctx, taskRow(env.ctx, "TASK-000002") as TaskRow)).toMatchObject({ state: "done", slots: 1, fulfilled: 1, active: 0 });
-    expect(buildSnapshot(env.ctx).tasks.find((t) => t.id === "TASK-000002")).toMatchObject({ state: "done" });
+    const task = taskPublic(env.ctx, taskRow(env.ctx, "TASK-000002") as TaskRow);
+    expect(task).toMatchObject({ state: "done", slots: 1, fulfilled: 1, active: 0 });
+    const { title, kind, skill_track, min_tier } = task;
+    expect(buildSnapshot(env.ctx).tasks.find((t) => t.id === "TASK-000002")).toMatchObject({
+      state: "done", title, kind, skill_track, min_tier,
+    });
     env.clock.advance(16_000);
     const listed = (await (await env.req("GET", "/api/v1/tasks?state=done")).json()) as { tasks: { id: string }[] };
     expect(listed.tasks.map((t) => t.id)).toEqual(["TASK-000002"]);

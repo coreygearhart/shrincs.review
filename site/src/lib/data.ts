@@ -11,6 +11,7 @@ import {
   type ReviewFrontMatter, type ReviewerInfo, type Severity, type SnapshotDesignation, type SnapshotImplementerEntry, type SnapshotIntake, type SnapshotPerson, type SnapshotQuestion, type SnapshotTaskLive, type TaskFrontMatter,
   type TaskState, type Tier,
 } from "@shrincs/checker";
+import { snapshotTaskInfo } from "./board.ts";
 import { API_SNAPSHOT, CONTENT_ROOT, REPO_ROOT, config } from "./config.ts";
 import { subjectsOf, type SubjectKey } from "./subject.ts";
 
@@ -497,7 +498,7 @@ export const tasks: TaskRow[] = repo.tasks
     snapshot.tasks
       .filter((t) => !repo.tasks.some((r) => r.data.id === t.id))
       .map((t): TaskRow => ({
-        id: t.id, title: t.id, kind: t.id.startsWith("FND-") ? "finding-review" : "unknown", track: "general", min_tier: "T1", slots: t.slots,
+        id: t.id, ...snapshotTaskInfo(t), slots: t.slots,
         active: t.active, fulfilled: t.fulfilled, state: t.state, holders: t.holders ?? [], targets: t.id.startsWith("FND-") ? [t.id] : [], priority: 0, live: true,
       })),
   )

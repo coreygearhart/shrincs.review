@@ -2,13 +2,27 @@
 // (UX audit: the board was about 48,500px tall; KICKOFF19 section 5).
 import { describe, expect, it } from "vitest";
 import { TASK_STATES } from "@shrincs/checker";
-import { COLUMN_CAP, boardColumns, boardTotals, columnCap, facetHref, facetRows, slotText } from "../src/lib/board.ts";
+import { COLUMN_CAP, boardColumns, boardTotals, columnCap, facetHref, facetRows, slotText, snapshotTaskInfo } from "../src/lib/board.ts";
 
 type Row = { id: string; state: (typeof TASK_STATES)[number]; kind: string; track: string; slots: number; active: number; fulfilled: number };
 const row = (n: number, over: Partial<Row> = {}): Row => ({
   id: `TASK-${String(n).padStart(6, "0")}`, state: "open", kind: "area-review", track: "general", slots: 1, active: 0, fulfilled: 0, ...over,
 });
 const many = (count: number, over: Partial<Row> = {}) => Array.from({ length: count }, (_, i) => row(i + 1, over));
+
+describe("snapshotTaskInfo", () => {
+  const task = { id: "TASK-900966", state: "full" as const, slots: 4, active: 1, fulfilled: 3, holders: [] };
+  it("keeps the API title, kind, track and tier for a generated TASK id", () => {
+    const info = snapshotTaskInfo({
+      ...task, title: "Review FND-005030 (round 1)", kind: "finding-review", skill_track: "engineering", min_tier: "T2",
+    });
+    expect(info).toEqual({ title: "Review FND-005030 (round 1)", kind: "finding-review", track: "engineering", min_tier: "T2" });
+    expect(facetRows([{ ...task, ...info }], "kind", "finding-review")).toHaveLength(1);
+  });
+  it("does not advertise T1 eligibility for older snapshots", () => {
+    expect(snapshotTaskInfo(task)).toEqual({ title: task.id, kind: "unknown", track: "unknown", min_tier: "unknown" });
+  });
+});
 
 describe("columnCap", () => {
   it("is 20 unless the build overrides it", () => {

@@ -27,6 +27,11 @@ export interface SnapshotLease {
 
 export interface SnapshotTaskLive {
   id: string;
+  // Optional for older snapshots. API-only tasks have no repository front matter.
+  title?: string;
+  kind?: string;
+  skill_track?: string;
+  min_tier?: string;
   state: TaskState;
   slots: number;
   active: number;

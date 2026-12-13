@@ -1,9 +1,19 @@
 // The task board's view model (UX audit, KICKOFF19 section 5): one column per task state, at most COLUMN_CAP cards
 // in a column with a "Show all N" link to the state's facet page, and a one-line stub for a state with no tasks.
 // Pure functions over task rows (types only from data.ts), so the cap is unit-tested without loading the repo.
-import { TASK_STATES, type TaskState } from "@shrincs/checker";
+import { TASK_STATES, type SnapshotTaskLive, type TaskState } from "@shrincs/checker";
 import type { TaskRow } from "./data.ts";
 import { plural } from "./format.ts";
+
+/** Display metadata for tasks that only exist in the API. Missing eligibility is not T1. */
+export function snapshotTaskInfo(t: SnapshotTaskLive): Pick<TaskRow, "title" | "kind" | "track" | "min_tier"> {
+  return {
+    title: t.title ?? t.id,
+    kind: t.kind ?? (t.id.startsWith("FND-") ? "finding-review" : "unknown"),
+    track: t.skill_track ?? "unknown",
+    min_tier: t.min_tier ?? "unknown",
+  };
+}
 
 /** Cards shown in one board column before the rest moves behind "Show all N". */
 export const COLUMN_CAP = 20;

@@ -119,7 +119,11 @@ export function buildSnapshot(ctx: Ctx, auditTailSize = 500): ApiSnapshot {
     status: statusObject(ctx),
     tasks: all<TaskRow>(ctx.db, "SELECT * FROM tasks ORDER BY id").map((t) => {
       const p = taskPublic(ctx, t);
-      return { id: p.id, state: p.state as ApiSnapshot["tasks"][number]["state"], slots: p.slots, active: p.active, fulfilled: p.fulfilled, holders: p.holders, flagged: p.flagged };
+      return {
+        id: p.id, title: p.title, kind: p.kind, skill_track: p.skill_track, min_tier: p.min_tier,
+        state: p.state as ApiSnapshot["tasks"][number]["state"], slots: p.slots, active: p.active,
+        fulfilled: p.fulfilled, holders: p.holders, flagged: p.flagged,
+      };
     }),
     leases: snapshotLeases(ctx, "state = 'active' OR ended_at >= '" + iso(new Date(ctx.now().getTime() - 7 * 86_400_000)) + "'"),
     audit: auditTail(ctx.db, auditTailSize),
